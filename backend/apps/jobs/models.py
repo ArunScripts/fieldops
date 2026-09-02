@@ -30,3 +30,26 @@ class Job(models.Model):
 
     def __str__(self):
         return f"Job #{self.pk} — {self.customer.name} ({self.get_status_display()})"
+
+
+class JobAssignment(models.Model):
+    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='assignments')
+    technician = models.ForeignKey(Technician, on_delete=models.PROTECT, related_name='assignments')
+    assigned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='assignments_made'
+    )
+    assigned_at = models.DateTimeField(auto_now_add=True)
+    unassigned_at = models.DateTimeField(null=True, blank=True)
+    is_current = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['job'],
+                condition=models.Q(is_current=True),
+                name='one_current_assignment_per_job',
+            )
+        ]
+
+    def __str__(self):
+        return f"Job #{self.job_id} → {self.technician} ({'current' if self.is_current else 'past'})"    
