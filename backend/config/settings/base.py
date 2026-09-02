@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'apps.accounts',
     'apps.customers',
+    'apps.technicians',
 ]
 
 MIDDLEWARE = [
